@@ -506,7 +506,7 @@ end
 
 reg ce_pix_fixed_14 = 0;
 always @(posedge CLK_VIDEO) begin
-	reg [1:0] ce_fixed_div = 3'd3;
+	reg [1:0] ce_fixed_div = 3;
 	ce_fixed_div <= ce_fixed_div + 1'd1;
 	ce_pix_fixed_14 <= !ce_fixed_div;
 end

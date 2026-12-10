@@ -196,7 +196,7 @@ module zifi
   reg fifo_tx_sclr;
   wire [7:0] fifo_tx_q;
   wire [7:0] fifo_tx_usedw;
-  wire [7:0] fifo_tx_freew = 8'h255 - fifo_tx_usedw;
+  wire [7:0] fifo_tx_freew = 8'd255 - fifo_tx_usedw;
   wire fifo_tx_empty;
   reg fifo_tx_empty_r;
   always @(posedge clk)
