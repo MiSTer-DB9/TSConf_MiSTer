@@ -40,8 +40,6 @@ module video_out
 
   wire [14:0] vpix;
   wire [15:0] vpixel;
-  wire [1:0] phase;
-  wire [7:0] pwm[0:7];
 
   reg blank1;         // GOVNOKOD!!!!!!!!!!!!!!!!!!!!!
 
@@ -73,29 +71,8 @@ module video_out
 
 // color components extraction
   wire [1:0] cred = vpix[14:13];
-  wire [2:0] ired = vpix[12:10];
   wire [1:0] cgrn = vpix[ 9: 8];
-  wire [2:0] igrn = vpix[ 7: 5];
   wire [1:0] cblu = vpix[ 4: 3];
-  wire [2:0] iblu = vpix[ 2: 0];
-
-// prepare and clocking two phases of output
-  reg [1:0] red0;
-  reg [1:0] grn0;
-  reg [1:0] blu0;
-  reg [1:0] red1;
-  reg [1:0] grn1;
-  reg [1:0] blu1;
-
-  always @(posedge clk)
-  begin
-    red0 <= (!pwm[ired][{phase, 1'b0}] | &cred) ? cred : (cred + 2'b1);
-    grn0 <= (!pwm[igrn][{phase, 1'b0}] | &cgrn) ? cgrn : (cgrn + 2'b1);
-    blu0 <= (!pwm[iblu][{phase, 1'b0}] | &cblu) ? cblu : (cblu + 2'b1);
-    red1 <= (!pwm[ired][{phase, 1'b1}] | &cred) ? cred : (cred + 2'b1);
-    grn1 <= (!pwm[igrn][{phase, 1'b1}] | &cgrn) ? cgrn : (cgrn + 2'b1);
-    blu1 <= (!pwm[iblu][{phase, 1'b1}] | &cblu) ? cblu : (cblu + 2'b1);
-  end
 
 `ifdef IDE_VDAC
 // no PWM
@@ -109,19 +86,18 @@ module video_out
   assign vblu = cblu;
 `else
 // output muxing for 56MHz PWM resolution
-  assign vred = clk ? red1 : red0;
-  assign vgrn = clk ? grn1 : grn0;
-  assign vblu = clk ? blu1 : blu0;
-`endif
 
-// PWM phase
+  wire [1:0] phase;
+  wire [7:0] pwm[0:7];
+
+  // PWM phase
   reg [1:0] ph;
   always @(posedge clk)
     ph <= ph + 2'b1;
 
   assign phase = {vga_on ? vga_line : ph[1], ph[0]};
 
-// PWM
+  // PWM
   assign pwm[0] = 8'b00000000;
   assign pwm[1] = 8'b00000001;
   assign pwm[2] = 8'b01000001;
@@ -130,6 +106,33 @@ module video_out
   assign pwm[5] = 8'b10100111;
   assign pwm[6] = 8'b11010111;
   assign pwm[7] = 8'b11011111;
+
+  // prepare and clocking two phases of output
+  reg [1:0] red0;
+  reg [1:0] grn0;
+  reg [1:0] blu0;
+  reg [1:0] red1;
+  reg [1:0] grn1;
+  reg [1:0] blu1;
+
+  wire [2:0] ired = vpix[12:10];
+  wire [2:0] igrn = vpix[ 7: 5];
+  wire [2:0] iblu = vpix[ 2: 0];
+
+  always @(posedge clk)
+  begin
+    red0 <= (!pwm[ired][{phase, 1'b0}] | &cred) ? cred : (cred + 2'b1);
+    grn0 <= (!pwm[igrn][{phase, 1'b0}] | &cgrn) ? cgrn : (cgrn + 2'b1);
+    blu0 <= (!pwm[iblu][{phase, 1'b0}] | &cblu) ? cblu : (cblu + 2'b1);
+    red1 <= (!pwm[ired][{phase, 1'b1}] | &cred) ? cred : (cred + 2'b1);
+    grn1 <= (!pwm[igrn][{phase, 1'b1}] | &cgrn) ? cgrn : (cgrn + 2'b1);
+    blu1 <= (!pwm[iblu][{phase, 1'b1}] | &cblu) ? cblu : (cblu + 2'b1);
+  end
+
+  assign vred = clk ? red1 : red0;
+  assign vgrn = clk ? grn1 : grn0;
+  assign vblu = clk ? blu1 : blu0;
+`endif
 
 // CRAM
   dpram #(.DATAWIDTH(16), .ADDRWIDTH(8), .MEM_INIT_FILE("rtl/video/video_cram.mif")) video_cram

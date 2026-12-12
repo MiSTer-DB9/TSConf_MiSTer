@@ -122,7 +122,6 @@ module tsconf
   wire [1:0] wait_status;
 
   // config signals
-  wire cfg_tape_sound = 1'b0;
   wire cfg_floppy_swap = 1'b0;
   wire int_start_wtp = 1'b0;
   wire cfg_60hz = CFG_60HZ;
@@ -143,7 +142,6 @@ module tsconf
   wire [7:0] tobesent;
   wire intrq = 1'b1, drq = 1'b1;
   wire vg_wrFF;
-  wire zclk = ~clkz_out;
 
   // assign nmi_n = gen_nmi ? 1'b0 : 1'bZ;
   wire video_go;

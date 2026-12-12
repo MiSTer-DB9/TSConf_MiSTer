@@ -495,7 +495,6 @@ module zports
 `else
   wire portxt_wr = ((loa==PORTXT) && iowr_s) || regs_we;
 `endif
-  wire portxt_rd = (loa==PORTXT) && iord_s;
 
   assign xt_page = {rampage[3], rampage[2], rampage[1], rampage[0]};
 
@@ -545,6 +544,7 @@ module zports
   assign vint_begl_wr  = (portxt_wr && (hoa == VSINTL));
   assign vint_begh_wr  = (portxt_wr && (hoa == VSINTH));
 `ifdef FDR
+  wire portxt_rd = (loa==PORTXT) && iord_s;
   assign fdr_cnt_lat   = (portxt_rd && (hoa == FRCNT0));
 `endif
 
