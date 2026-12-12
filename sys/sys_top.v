@@ -244,7 +244,7 @@ wire [31:0] gp_out;
 wire  [1:0] io_ver = 1; // 0 - obsolete. 1 - optimized HPS I/O. 2,3 - reserved for future.
 wire        io_wait;
 wire        io_wide;
-wire [15:0] io_dout;                  
+wire [15:0] io_dout;
 wire [15:0] io_din = gp_outr[15:0];
 wire        io_clk = gp_outr[17];
 wire        io_ss0 = gp_outr[18];
@@ -308,8 +308,8 @@ wire       csync_en     = cfg[3];
 wire       io_osd_vga   = io_ss1 & ~io_ss2;
 `ifndef MISTER_DUAL_SDRAM
 	wire forced_scandoubler = cfg[4];
-	wire    ypbpr_en     = cfg[5];
-	wire    sog          = cfg[9];
+	wire ypbpr_en           = cfg[5];
+	wire sog                = cfg[9];
 	`ifdef MISTER_DEBUG_NOHDMI
 		wire vga_scaler   = 0;
 	`else
@@ -524,14 +524,14 @@ always@(posedge clk_sys) begin
 			if(cmd == 'h41) begin
 				case(cnt[3:0])
 `ifndef MISTER_DISABLE_YC
-					 0: {pal_en,cvbs,yc_en}    <= io_din[2:0];
+					0: {pal_en,cvbs,yc_en}    <= io_din[2:0];
 					4: ColorBurst_Range[15:0] <= io_din;
 					5: ColorBurst_Range[16]   <= io_din[0];
 `endif
 					// Subcarrier commands (independent of YC module)
-					 1: PhaseInc[15:0]         <= io_din;
-					 2: PhaseInc[31:16]        <= io_din;
-					 3: PhaseInc[39:32]        <= io_din[7:0];
+					1: PhaseInc[15:0]         <= io_din;
+					2: PhaseInc[31:16]        <= io_din;
+					3: PhaseInc[39:32]        <= io_din[7:0];
 `ifndef MISTER_DUAL_SDRAM
 					6: subcarrier             <= io_din[0];
 `endif
@@ -748,9 +748,9 @@ wire         bob_deint;
 	)
 	ascal
 	(
-		.reset_na (~reset_req),
-		.run      (1),
-		.freeze   (freeze),
+		.reset_na   (~reset_req),
+		.run        (1),
+		.freeze     (freeze),
 		.bob_deint  (bob_deint),
 
 		.i_clk    (clk_ihdmi),
@@ -915,30 +915,30 @@ always @(posedge clk_vid) begin
 
 	hdmi_height <= (VSET && (VSET < HEIGHT)) ? VSET : HEIGHT;
 	hdmi_width  <= (HSET && (HSET < WIDTH))  ? HSET << HDMI_PR : WIDTH << HDMI_PR;
-	
+
 	if(!ARY) begin
 		if(ARX == 1) begin
-			arx <= arc1x[11:0];
-			ary <= arc1y[11:0];
+			arx  <= arc1x[11:0];
+			ary  <= arc1y[11:0];
 			arxy <= arc1x[12] | arc1y[12];
 		end
 		else if(ARX == 2) begin
-			arx <= arc2x[11:0];
-			ary <= arc2y[11:0];
+			arx  <= arc2x[11:0];
+			ary  <= arc2y[11:0];
 			arxy <= arc2x[12] | arc2y[12];
 		end
 		else begin
-			arx <= 0;
-			ary <= 0;
+			arx  <= 0;
+			ary  <= 0;
 			arxy <= 0;
 		end
 	end
 	else begin
-		arx <= ARX[11:0];
-		ary <= ARY[11:0];
+		arx  <= ARX[11:0];
+		ary  <= ARY[11:0];
 		arxy <= ARX[12] | ARY[12];
 	end
-
+	
 	ar_md_start <= 0;
 	state <= state + 1'd1;
 	case(state)
@@ -947,7 +947,7 @@ always @(posedge clk_vid) begin
 				vmini <= LFB_VMIN;
 				hmaxi <= LFB_HMAX;
 				vmaxi <= LFB_VMAX;
-				state<= 0;
+				state <= 0;
 			end
 			else if(FREESCALE || !arx || !ary) begin
 				wcalc <= hdmi_width;
@@ -1057,14 +1057,14 @@ end
 `endif
 
 //1920x1080@60 PCLK=148.5MHz CEA
-reg  [11:0] WIDTH  = 1920;
-reg  [11:0] HFP    = 88;
+reg  [11:0] WIDTH   = 1920;
+reg  [11:0] HFP     = 88;
 reg  [12:0] HS      = 48;
-reg  [11:0] HBP    = 148;
-reg  [11:0] HEIGHT = 1080;
-reg  [11:0] VFP    = 4;
+reg  [11:0] HBP     = 148;
+reg  [11:0] HEIGHT  = 1080;
+reg  [11:0] VFP     = 4;
 reg  [12:0] VS      = 5;
-reg  [11:0] VBP    = 36;
+reg  [11:0] VBP     = 36;
 reg         HDMI_PR = 0;
 
 wire [63:0] reconfig_to_pll;
@@ -1568,14 +1568,10 @@ assign SDCD_SPDIF = (mcp_en & ~spdif) ? 1'b0 : 1'bZ;
 `ifndef MISTER_DUAL_SDRAM
 	wire analog_l, analog_r;
 
-	// [MiSTer-DB9 BEGIN] - AUDIO_MODE INI override of SW[0]
+	// [MiSTer-DB9 BEGIN] - AUDIO_MODE INI override of SW[0] (consumed by the aud_*_q mux below)
 	wire [1:0] audio_mode_force = cfg[15:14];
 	wire       audio_route_i2s  = (audio_mode_force == 2'b00) ? (SW[0] | mcp_en) : audio_mode_force[0];
 	// [MiSTer-DB9 END]
-
-	assign AUDIO_SPDIF = av_dis ? 1'bZ : audio_route_i2s ? HDMI_LRCLK : spdif;
-	assign AUDIO_R     = av_dis ? 1'bZ : audio_route_i2s ? HDMI_I2S   : analog_r;
-	assign AUDIO_L     = av_dis ? 1'bZ : audio_route_i2s ? HDMI_SCLK  : analog_l;
 `endif
 
 assign HDMI_MCLK = clk_audio;
@@ -1627,6 +1623,18 @@ audio_out audio_out
 	.spdif(spdif)
 );
 
+`ifndef MISTER_DUAL_SDRAM
+	reg aud_spdif_q, aud_r_q, aud_l_q;
+	always @(posedge clk_audio) begin
+		aud_spdif_q <= audio_route_i2s ? HDMI_LRCLK : spdif;   // [MiSTer-DB9] AUDIO_MODE override
+		aud_r_q     <= audio_route_i2s ? HDMI_I2S   : analog_r;  // [MiSTer-DB9] AUDIO_MODE override
+		aud_l_q     <= audio_route_i2s ? HDMI_SCLK  : analog_l;  // [MiSTer-DB9] AUDIO_MODE override
+	end
+
+	assign AUDIO_SPDIF = av_dis ? 1'bZ : aud_spdif_q;
+	assign AUDIO_R     = av_dis ? 1'bZ : aud_r_q;
+	assign AUDIO_L     = av_dis ? 1'bZ : aud_l_q;
+`endif
 
 `ifndef MISTER_DISABLE_ALSA
 	wire aspi_sck,aspi_mosi,aspi_ss,aspi_miso;
@@ -1799,6 +1807,12 @@ emu emu
 	.HDMI_FREEZE(freeze),
 	.HDMI_BLACKOUT(hdmi_blackout),
 	.HDMI_BOB_DEINT(bob_deint),
+
+	.LFB_FMT(LFB_FMT),
+	.LFB_BASE(LFB_BASE),
+	.LFB_WIDTH(LFB_WIDTH),
+	.LFB_HEIGHT(LFB_HEIGHT),
+	.LFB_STRIDE(LFB_STRIDE),
 
 	.CLK_VIDEO(clk_vid),
 	.CE_PIXEL(ce_pix),
